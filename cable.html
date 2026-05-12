@@ -1,0 +1,107 @@
+<!<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cable 3D Viewer</title>
+<style>
+    body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+        direction: rtl;
+        font-family: sans-serif;
+    }
+    #colorPanel {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        background: rgba(255,255,255,0.1);
+        padding: 12px;
+        border-radius: 12px;
+        display: flex;
+        gap: 8px;
+        backdrop-filter: blur(8px);
+    }
+    .color-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div id="colorPanel">
+    <div class="color-btn" style="background:#ffffff" onclick="setCableColor('#ffffff')"></div>
+    <div class="color-btn" style="background:#000000" onclick="setCableColor('#000000')"></div>
+    <div class="color-btn" style="background:#ff1a1a" onclick="setCableColor('#ff1a1a')"></div>
+    <div class="color-btn" style="background:#ff5fa2" onclick="setCableColor('#ff5fa2')"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+    let scene, camera, renderer, cableMesh, controls;
+
+    function init() {
+        scene = new THREE.Scene();
+
+        camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0.5, 2);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        const path = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, 0.3, 0),
+            new THREE.Vector3(0.2, 0, 0.1),
+            new THREE.Vector3(0.1, -0.3, -0.2),
+            new THREE.Vector3(-0.1, -0.5, 0.1)
+        ]);
+
+        const geometry = new THREE.TubeGeometry(path, 60, 0.05, 16, false);
+        const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.4 });
+        cableMesh = new THREE.Mesh(geometry, material);
+        scene.add(cableMesh);
+
+        const light1 = new THREE.DirectionalLight(0xffffff, 1.2);
+        light1.position.set(2, 2, 2);
+        scene.add(light1);
+
+        const light2 = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(light2);
+
+        animate();
+    }
+
+    function setCableColor(color) {
+        cableMesh.material.color.set(color);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    init();
+</script>
+
+</body>
+</html>
